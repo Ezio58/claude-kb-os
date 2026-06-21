@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Edit(**)",
+      "Write(**)",
+      "Grep(*)",
+      "Glob(*)",
+      "Bash(git status*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git checkout*)",
+      "Bash(git merge*)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(git push *)",
+      "Bash(git reset *)",
+      "Edit(.obsidian/**)",
+      "Write(.obsidian/**)",
+      "WebSearch",
+      "WebFetch(domain:*)"
+    ],
+    "deny": []
+  },
+  "plansDirectory": "./90-meta/plans",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"${CLAUDE_PROJECT_DIR:-.}\"; body=\"$(printf '## 会话交接（自动注入·读它+下面提交接上进度）\\n\\n'; cat \"$d/05-review/会话交接.md\" 2>/dev/null; printf '\\n\\n## 最近 15 条提交\\n'; git -C \"$d\" log --oneline -15 2>/dev/null)\"; if command -v jq >/dev/null 2>&1; then printf '%s' \"$body\" | jq -Rs '{hookSpecificOutput:{hookEventName:\"SessionStart\",additionalContext:.}}'; else printf '%s\\n' \"$body\"; fi",
+            "timeout": 15,
+            "statusMessage": "注入会话交接"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"${CLAUDE_PROJECT_DIR:-.}\"; f=\"$d/05-review/会话交接.md\"; [ -f \"$f\" ] || exit 0; stamp=\"<!-- auto: precompact $(date +%Y-%m-%d) HEAD=$(git -C \"$d\" rev-parse --short HEAD 2>/dev/null) -->\"; awk -v s=\"$stamp\" '/^<!-- auto: precompact/{print s; seen=1; next}{print} END{if(!seen) print s}' \"$f\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

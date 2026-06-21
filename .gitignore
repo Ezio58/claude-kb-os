@@ -1,0 +1,16 @@
+# 派生视图（可 /board 再生，不入库）
+看板.md
+board.md
+
+# 本地密钥 / 个人配置
+.env
+.env.*
+.claude/settings.local.json
+.obsidian/
+
+# 健康报告（可再生、含运行细节）
+05-review/health/
+
+# 系统
+.DS_Store
+Thumbs.db
